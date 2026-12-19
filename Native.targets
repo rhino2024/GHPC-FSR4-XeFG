@@ -1,0 +1,61 @@
+<Project>
+
+  <!-- The native half (native\bridge.cpp) is built with CMake and the Microsoft C++ build tools before the C# build, then
+       embedded in FSR4.dll with AMD's signed FSR DLLs and Intel's XeSS-FG DLLs; the mod writes them to UserData\FSR4 in
+       the game folder at start. AMD's DLLs: amd_fidelityfx_loader_dx12.dll and amd_fidelityfx_upscaler_dx12.dll from the
+       FidelityFX SDK (Kits\FidelityFX\signedbin), in native\amd or the folder given with -p:FsrSdkBin=<folder>. Intel's
+       DLLs live in native\xess\bin (libxess_fg.dll, libxell.dll). -->
+  <PropertyGroup>
+    <NativeDir>$(MSBuildThisFileDirectory)native</NativeDir>
+    <NativeBuild>$(NativeDir)\build</NativeBuild>
+    <NativeOut>$(NativeBuild)\FSR4Bridge.dll</NativeOut>
+    <FsrSdkBin Condition="'$(FsrSdkBin)' == ''">$(NativeDir)\amd</FsrSdkBin>
+    <VsWhere>$(MSBuildProgramFiles32)\Microsoft Visual Studio\Installer\vswhere.exe</VsWhere>
+    <CMakeFallback>C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe</CMakeFallback>
+    <VcVarsFallback>C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat</VcVarsFallback>
+  </PropertyGroup>
+  <ItemGroup>
+    <NativeInput Include="$(NativeDir)\*.cpp;$(NativeDir)\*.h;$(NativeDir)\CMakeLists.txt;$(NativeDir)\build_native.cmd;$(NativeDir)\ffx\**\*.h;$(NativeDir)\ffx\**\*.hpp;$(NativeDir)\xess\inc\**\*.h" />
+  </ItemGroup>
+
+  <!-- CMake: -p:CMakeExe=<path> when given, else the one Visual Studio's installer reports, else the Build Tools 2022 path. -->
+  <Target Name="FindCMake" BeforeTargets="BuildNative" Condition="'$(CMakeExe)' == ''">
+    <Exec Condition="Exists('$(VsWhere)')" Command="&quot;$(VsWhere)&quot; -latest -products * -requires Microsoft.VisualStudio.Component.VC.CMake.Project -find Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="CMakeFound" />
+    </Exec>
+    <PropertyGroup>
+      <CMakeExe Condition="'$(CMakeFound)' != '' And Exists('$(CMakeFound)')">$(CMakeFound)</CMakeExe>
+      <CMakeExe Condition="'$(CMakeExe)' == ''">$(CMakeFallback)</CMakeExe>
+    </PropertyGroup>
+  </Target>
+  <Target Name="FindVcVars" BeforeTargets="BuildNative" Condition="'$(VcVars)' == ''">
+    <Exec Condition="Exists('$(VsWhere)')" Command="&quot;$(VsWhere)&quot; -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath" ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreExitCode="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="VsInstallPath" />
+    </Exec>
+    <PropertyGroup>
+      <VcVars Condition="'$(VsInstallPath)' != '' And Exists('$(VsInstallPath)\VC\Auxiliary\Build\vcvars64.bat')">$(VsInstallPath)\VC\Auxiliary\Build\vcvars64.bat</VcVars>
+      <VcVars Condition="'$(VcVars)' == ''">$(VcVarsFallback)</VcVars>
+    </PropertyGroup>
+  </Target>
+  <Target Name="BuildNative" BeforeTargets="BeforeBuild" Inputs="@(NativeInput)" Outputs="$(NativeOut)" DependsOnTargets="FindCMake;FindVcVars">
+    <Error Condition="!Exists('$(CMakeExe)')" Text="CMake not found at $(CMakeExe). Pass -p:CMakeExe=(path)." />
+    <Error Condition="!Exists('$(VcVars)')" Text="vcvars64.bat not found at $(VcVars). Pass -p:VcVars=(path)." />
+    <Exec Command="&quot;$(NativeDir)\build_native.cmd&quot; &quot;$(VcVars)&quot; &quot;$(CMakeExe)&quot;" />
+  </Target>
+  <Target Name="CheckFsrSdk" BeforeTargets="BeforeBuild" Condition="'$(NativeOnlyBridge)' != 'true'">
+    <Error Condition="!Exists('$(FsrSdkBin)\amd_fidelityfx_upscaler_dx12.dll') Or !Exists('$(FsrSdkBin)\amd_fidelityfx_framegeneration_dx12.dll')" Text="AMD's FSR DLLs not found in $(FsrSdkBin): copy amd_fidelityfx_loader_dx12.dll, amd_fidelityfx_upscaler_dx12.dll and amd_fidelityfx_framegeneration_dx12.dll from the FidelityFX SDK (Kits\FidelityFX\signedbin) there, or pass -p:FsrSdkBin=(that folder)." />
+    <Error Condition="!Exists('$(NativeDir)\xess\bin\libxess_fg.dll') Or !Exists('$(NativeDir)\xess\bin\libxell.dll')" Text="Intel's XeSS-FG DLLs not found in $(NativeDir)\xess\bin: copy libxess_fg.dll and libxell.dll from the XeSS SDK there." />
+  </Target>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(NativeOut)" LogicalName="FSR4.native.FSR4Bridge.dll" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NativeOnlyBridge)' != 'true'">
+    <EmbeddedResource Include="$(FsrSdkBin)\amd_fidelityfx_loader_dx12.dll" LogicalName="FSR4.native.amd_fidelityfx_loader_dx12.dll" />
+    <EmbeddedResource Include="$(FsrSdkBin)\amd_fidelityfx_upscaler_dx12.dll" LogicalName="FSR4.native.amd_fidelityfx_upscaler_dx12.dll" />
+    <EmbeddedResource Include="$(FsrSdkBin)\amd_fidelityfx_framegeneration_dx12.dll" LogicalName="FSR4.native.amd_fidelityfx_framegeneration_dx12.dll" />
+    <EmbeddedResource Include="$(NativeDir)\xess\bin\libxess_fg.dll" LogicalName="FSR4.native.libxess_fg.dll" />
+    <EmbeddedResource Include="$(NativeDir)\xess\bin\libxell.dll" LogicalName="FSR4.native.libxell.dll" />
+  </ItemGroup>
+
+</Project>

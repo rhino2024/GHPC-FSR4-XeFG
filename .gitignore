@@ -1,0 +1,10 @@
+/bin/
+/obj/
+native/build/
+native/build_test/
+native/build_nmake_test/
+native/amd/
+native/dxgi_proxy/*.dll
+native/dxgi_proxy/*.exp
+native/dxgi_proxy/*.lib
+native/dxgi_proxy/*.obj

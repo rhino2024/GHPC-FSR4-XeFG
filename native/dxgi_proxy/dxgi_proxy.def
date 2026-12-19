@@ -1,0 +1,7 @@
+LIBRARY dxgi
+EXPORTS
+    CreateDXGIFactory
+    CreateDXGIFactory1
+    CreateDXGIFactory2
+    FSR4Dxgi_RegisterHost
+    FSR4Dxgi_UnregisterHost
