@@ -1,4 +1,4 @@
-# FSR 4 Upscaling for Gunner, HEAT, PC!
+# FSR 4 + XeSS Frame Generation for Gunner, HEAT, PC!
 
 AMD FSR 4.1 in GHPC. The game renders at a lower resolution and FSR rebuilds the full picture, so you get more frames
 and better anti-aliasing than the game's own. Cards without FSR 4 get FSR 3.1.
@@ -7,9 +7,11 @@ Reticles, bloom, depth of field and the rest of the effects are drawn after FSR 
 sharp.
 
 > [!NOTE]
-> This repository is a fork of [marsattackk/GHPC-FSR4](https://github.com/marsattackk/GHPC-FSR4) maintained by rhino2024.
+> This is a standalone mod maintained by rhino2024, based on [marsattackk/GHPC-FSR4](https://github.com/marsattackk/GHPC-FSR4) (GPL-3.0).
 > It adds **Intel XeSS frame generation (XeFG)**, and a `SuperResolution` switch (default **off**) that keeps the game at
 > 1x — no FSR upscaling, only depth and motion for XeSS frame generation.
+> It is a separate mod from the original **FSR 4 Upscaling** mod: don't install both at the same time (same hooks and
+> swap-chain proxy), the mod manager lists them as conflicting.
 
 > [!WARNING]
 > **This is a janky mod.** GHPC is Direct3D 11 and FSR 4 only runs on Direct3D 12, so the mod runs FSR on a second
@@ -19,30 +21,32 @@ sharp.
 
 ## 中文说明
 
-本仓库是 [marsattackk/GHPC-FSR4](https://github.com/marsattackk/GHPC-FSR4) 的分支（rhino2024 维护）。在原有 FSR 超分与 AMD 帧生成之外，新增：
+本模组是 rhino2024 维护的独立模组，基于 [marsattackk/GHPC-FSR4](https://github.com/marsattackk/GHPC-FSR4)（GPL-3.0）。在原有 FSR 超分与 AMD 帧生成之外，新增：
 
 - **Intel XeSS 帧生成（XeFG）**：`XeSSFrameGeneration`（默认 `true`）——每两帧真实画面之间插入一帧生成帧，使用第二个 D3D12 交换链；AMD 和其它 DirectX 12 显卡都可以用，与 AMD 帧生成同时开启时优先使用 XeSS 帧生成。
 - **`SuperResolution` 开关**（默认 `false`）：关闭时 FSR 不放大分辨率（保持 1x），只给 XeSS 帧生成提供深度与运动矢量；打开后才使用 `Quality` 里的 FSR 超分档位。
 - **无边框全屏**：独占全屏下 XeSS 帧生成的代理交换链会阻塞或失败，因此开启 XeSS 帧生成且检测到独占全屏时，模组会在启动时把游戏切到无边框全屏，并在 MelonLoader 控制台记录一次日志。
 
-安装方式不变：把 zip 里的 `Mods` 文件夹复制到有 `GHPC.exe` 的游戏目录（最终得到 `Mods\FSR4.dll`）；卸载就是删掉 `Mods\FSR4.dll` 和 `UserData\FSR4` 文件夹。设置项首次启动后位于 `UserData\MelonPreferences.cfg` 的 `[FSR 4]` 段。
+本模组与原来的 FSR 4 Upscaling 模组不能同时安装（两者使用同一套钩子和交换链代理），模组管理器会把它们标记为冲突。安装：把 zip 里的 `Mods` 文件夹复制到有 `GHPC.exe` 的游戏目录（最终得到 `Mods\FSR4XeSS.dll`）；卸载就是删掉 `Mods\FSR4XeSS.dll` 和 `UserData\FSR4XeSS` 文件夹。设置项首次启动后位于 `UserData\MelonPreferences.cfg` 的 `[FSR 4]` 段。
 
 **素材声明**：本模组不含任何 GHPC 游戏的模型、贴图、音频或其它美术素材，屏幕上的一切画面都来自游戏本体资源并由游戏在运行时加载；也没有进行重拓扑（retopo）处理。模组只包含代码以及 AMD / Intel 的运行时库。
 
 ## Installing it
 
 1. Get [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) 0.7.3 or newer into GHPC.
-2. Download `FSR4_<version>.zip` from [Releases](../../releases/latest).
+2. Download `GHPC-FSR4XeSS-<version>.zip` from [Releases](../../releases/latest).
 3. Copy the `Mods` folder from the zip into the game folder, the one with `GHPC.exe` in it, so you end up with
-   `Mods\FSR4.dll`.
-4. Start the game. This fork starts with XeSS frame generation on and FSR upscaling off (`SuperResolution = false`);
+   `Mods\FSR4XeSS.dll`.
+4. Start the game. This mod starts with XeSS frame generation on and FSR upscaling off (`SuperResolution = false`);
    set `SuperResolution = true` for the FSR modes below, or `XeSSFrameGeneration = false` + `FrameGeneration = true`
    for AMD frame generation.
 
 Needs Windows 10 or 11 and a Direct3D 12 card. FSR 4 itself needs a Radeon RX 9000 (RDNA 4), anything else gets
 FSR 3.1. No other mods needed.
 
-To remove it, delete `Mods\FSR4.dll` and the `UserData\FSR4` folder.
+This is a standalone mod: don't install it alongside the original **FSR 4 Upscaling** mod (marsattackk/GHPC-FSR4); remove that one first.
+
+To remove it, delete `Mods\FSR4XeSS.dll` and the `UserData\FSR4XeSS` folder.
 
 ## Modes
 
@@ -58,7 +62,7 @@ shows at the top of the screen for a couple of seconds.
 | UltraPerformance | 640x360 | 1280x720 |
 | Auto | 1920x1080 to 960x540 | 3840x2160 to 1920x1080 |
 
-The table above applies with `SuperResolution = true`. With the fork's default `SuperResolution = false` the game renders
+The table above applies with `SuperResolution = true`. With the mod's default `SuperResolution = false` the game renders
 at full resolution and the upscaling modes show `No upscaling (1x)`.
 
 Auto moves the resolution to hold your target frame rate (90 by default), and only drops it when the graphics card is
@@ -136,7 +140,7 @@ The camera switches are in `[FSR4_Performance]`: `FpCameraIdle`, `FpCameraNoShad
 <summary><b>How it works (for devs)</b></summary>
 
 Two halves: the C# mod hooks into Unity and GHPC, and a C++ bridge (`native\bridge.cpp`) runs FSR. The bridge, AMD's
-three DLLs and Intel's two XeSS DLLs are embedded in `FSR4.dll` and unpacked to `UserData\FSR4` at start.
+three DLLs and Intel's two XeSS DLLs are embedded in `FSR4XeSS.dll` and unpacked to `UserData\FSR4XeSS` at start.
 
 **Where FSR sits in the frame.** GHPC uses Unity's Post Processing Stack v2. While FSR is on, I force the main camera's
 `PostProcessLayer` to TAA and a Harmony transpiler on `PostProcessLayer.Render` swaps its two TAA calls (the jittered
@@ -190,13 +194,13 @@ Visual Studio 2022 C++ build tools, and AMD's `amd_fidelityfx_loader_dx12.dll`, 
 `native\amd\` (or `-p:FsrSdkBin=<folder>`).
 
 Intel's XeSS headers are already in `native\xess\inc\` and its two DLLs (`libxess_fg.dll`, `libxell.dll`) are in
-`native\xess\bin\`; both are embedded into the built `FSR4.dll`.
+`native\xess\bin\`; both are embedded into the built `FSR4XeSS.dll`.
 
 ```
 dotnet build -c Release -p:GameDir="<GHPC folder>\Bin"
 ```
 
-The DLL ends up in `bin\Release\FSR4.dll` with the native bridge, AMD's DLLs and Intel's XeSS DLLs embedded.
+The DLL ends up in `bin\Release\FSR4XeSS.dll` with the native bridge, AMD's DLLs and Intel's XeSS DLLs embedded.
 
 </details>
 

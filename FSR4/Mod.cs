@@ -3,7 +3,7 @@ using FSR4.Common;
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(FSR4.Mod), "FSR 4 Upscaling", "0.4.0", "marsattackk, rhino2024")]
+[assembly: MelonInfo(typeof(FSR4.Mod), "FSR 4 + XeSS Frame Generation", "0.4.1", "marsattackk, rhino2024")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 [assembly: HarmonyDontPatchAll]
 
@@ -11,7 +11,7 @@ namespace FSR4
 {
 	public class Mod : MelonMod
 	{
-		internal const string Name = "FSR 4";
+		internal const string Name = "FSR 4 + XeSS";
 		internal static MelonPreferences_Entry<bool> Enabled;
 		internal static MelonPreferences_Entry<string> Quality;
 		internal static MelonPreferences_Entry<float> Sharpness;

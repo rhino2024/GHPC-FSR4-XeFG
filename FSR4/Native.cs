@@ -101,7 +101,7 @@ namespace FSR4
 		{
 			try
 			{
-				string dir = Path.Combine(MelonEnvironment.UserDataDirectory, "FSR4");
+				string dir = Path.Combine(MelonEnvironment.UserDataDirectory, "FSR4XeSS");
 				Directory.CreateDirectory(dir);
 				var asm = typeof(Native).Assembly;
 				foreach (var f in Files)
